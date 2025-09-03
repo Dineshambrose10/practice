@@ -5,9 +5,10 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "demo": "node start-demo.js",
+    "demo": "node start-simple.js",
     "seed": "node backend/seeds/seedData.js",
     "test": "node test/basic-test.js",
+    "test-login": "node test-login.js",
     "setup": "./scripts/start.sh --seed --dev"
   },
   "keywords": [

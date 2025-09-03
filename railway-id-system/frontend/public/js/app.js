@@ -19,28 +19,45 @@ const hideError = (containerId = 'loginError') => {
 };
 
 const apiRequest = async (endpoint, options = {}) => {
+  try {
     const config = {
-        headers: {
-            'Content-Type': 'application/json',
-            ...(authToken && { 'Authorization': `Bearer ${authToken}` })
-        },
-        ...options
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authToken && { 'Authorization': `Bearer ${authToken}` })
+      },
+      ...options
     };
 
     if (options.body && !(options.body instanceof FormData)) {
-        config.body = JSON.stringify(options.body);
+      config.body = JSON.stringify(options.body);
     } else if (options.body instanceof FormData) {
-        delete config.headers['Content-Type']; // Let browser set boundary for FormData
+      delete config.headers['Content-Type']; // Let browser set boundary for FormData
     }
 
+    console.log('Making API request to:', `${API_BASE_URL}${endpoint}`);
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-    const data = await response.json();
-
+    
     if (!response.ok) {
-        throw new Error(data.message || 'API request failed');
+      let errorMessage = 'API request failed';
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.message || errorMessage;
+      } catch (e) {
+        errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+      }
+      throw new Error(errorMessage);
     }
 
+    const data = await response.json();
     return data;
+    
+  } catch (error) {
+    console.error('API Request Error:', error);
+    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+      throw new Error('Cannot connect to server. Please ensure the server is running.');
+    }
+    throw error;
+  }
 };
 
 // Authentication functions
